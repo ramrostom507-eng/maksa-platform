@@ -1,4 +1,4 @@
-name: Build MAKSA ARAB Android APK
+name: Build MAKSA ARAB Android Debug APK
 on:
   workflow_dispatch:
   push:
@@ -10,7 +10,7 @@ on:
       - "assets/**"
       - ".github/workflows/android-apk.yml"
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,14 +35,13 @@ jobs:
           node scripts/make-icons.mjs
       - name: Sync Android project
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Build debug APK for testing only
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Rename APK for direct download
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk MAKSA-ARAB.apk
-      - name: Publish direct APK download
-        uses: softprops/action-gh-release@v2
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk MAKSA-ARAB-debug.apk
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: v1.0.1
-          name: MAKSA ARAB Android v1.0.1
-          files: MAKSA-ARAB.apk
-          fail_on_unmatched_files: true
+          name: MAKSA-ARAB-debug-apk
+          path: MAKSA-ARAB-debug.apk
+          if-no-files-found: error
+          retention-days: 14
